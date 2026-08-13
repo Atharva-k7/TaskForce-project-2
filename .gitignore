@@ -1,0 +1,22 @@
+# Build output
+**/target/
+**/*.class
+
+# IntelliJ
+**/.idea/
+**/*.iml
+
+# Eclipse
+**/.settings/
+**/.classpath
+**/.factorypath
+**/.project
+
+# Secrets / local config
+application-local.properties
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+backend/backend

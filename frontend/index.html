@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskForce Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;font-size:20px;color:#1a1a1a;background:#f4f5f7}
+.screen{display:none}.screen.active{display:block}
+.topbar{background:#1a2744;padding:0 20px;display:flex;align-items:center;gap:16px;height:48px;position:sticky;top:0;z-index:100}
+.brand{font-size:15px;font-weight:600;color:#7eb3f5}
+.nav-links button{background:transparent;border:none;color:#aac4e8;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px}
+.nav-links button:hover,.nav-links button.active{background:rgba(255,255,255,.15);color:#fff}
+.user-info{margin-left:auto;font-size:12px;color:#aac4e8;display:flex;align-items:center;gap:10px}
+.logout-btn{background:rgba(255,255,255,.1);border:none;color:#aac4e8;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px}
+.logout-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+.layout{display:flex;min-height:calc(100vh - 48px)}
+.sidebar{width:210px;background:#fff;border-right:1px solid #e5e7eb;padding:16px 0;flex-shrink:0}
+.sec-lbl{font-size:10px;font-weight:600;color:#9ca3af;padding:0 14px 6px;text-transform:uppercase;letter-spacing:.7px}
+.proj-item{padding:9px 14px;cursor:pointer;font-size:13px;border-left:3px solid transparent;color:#6b7280;display:flex;align-items:center;gap:8px}
+.proj-item:hover{background:#f9fafb;color:#1a1a1a}
+.proj-item.active{background:#eef3fc;border-left-color:#1a2744;color:#1a2744;font-weight:500}
+.proj-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.add-btn{margin:10px 14px 0}
+.sidebar hr{border:none;border-top:1px solid #e5e7eb;margin:12px 0}
+.qa{padding:8px 14px;cursor:pointer;font-size:13px;color:#6b7280;display:flex;align-items:center;gap:8px}
+.qa:hover{background:#f9fafb;color:#1a2744}
+.main-content{flex:1;padding:22px;overflow-y:auto}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:14px}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.page-title{font-size:17px;font-weight:600}
+.page-meta{font-size:12px;color:#6b7280;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:6px;border:1px solid #d1d5db;background:#fff;cursor:pointer;font-size:13px;color:#374151}
+.btn:hover{background:#f9fafb}.btn-primary{background:#1a2744;color:#fff;border-color:#1a2744}
+.btn-primary:hover{background:#243560}.btn-sm{padding:5px 10px;font-size:12px}.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:#374151;margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;background:#fff;color:#1a1a1a}
+textarea{resize:vertical;min-height:68px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1a2744;box-shadow:0 0 0 2px rgba(26,39,68,.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-err{font-size:12px;color:#dc2626;margin-top:4px;display:none}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
+.stat-label{font-size:11px;font-weight:500;color:#6b7280;margin-bottom:8px;text-transform:uppercase}
+.stat-val{font-size:26px;font-weight:600}
+.c-blue{color:#1d4ed8}.c-green{color:#15803d}.c-red{color:#b91c1c}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb;text-transform:uppercase;background:#f9fafb}
+td{padding:11px 12px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.b-green{background:#dcfce7;color:#166534}.b-blue{background:#dbeafe;color:#1e40af}
+.b-amber{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}.b-gray{background:#f3f4f6;color:#4b5563}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;vertical-align:middle;flex-shrink:0}
+.av-0{background:#dbeafe;color:#1e3a8a}.av-1{background:#dcfce7;color:#14532d}.av-2{background:#fef3c7;color:#78350f}.av-3{background:#fce7f3;color:#831843}.av-4{background:#ede9fe;color:#4c1d95}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:10px;padding:24px;width:520px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #e5e7eb}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid #e5e7eb}
+.toast{position:fixed;bottom:24px;right:24px;padding:11px 20px;border-radius:8px;font-size:13px;z-index:9999;display:none}
+.toast.success{background:#1a2744;color:#fff}.toast.error{background:#dc2626;color:#fff}
+.loader{display:none;text-align:center;padding:40px;color:#6b7280;font-size:13px}.loader.show{display:block}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid #e5e7eb;border-top-color:#1a2744;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-wrap{background:#e5e7eb;border-radius:4px;height:6px}
+.progress-fill{height:6px;border-radius:4px;background:#1a2744}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;background:#f3f4f6;border:1px solid #e5e7eb;margin:2px}
+.update-card{padding:14px;background:#f9fafb;border-radius:8px;margin-bottom:10px;border:1px solid #f3f4f6}
+.u-task{font-weight:600;font-size:13px;margin-bottom:4px;color:#1a2744}.u-meta{font-size:11px;color:#9ca3af;margin-top:6px}
+.tabs{display:flex;border-bottom:1px solid #e5e7eb;margin-bottom:16px}
+.tab-btn{padding:9px 18px;background:none;border:none;cursor:pointer;font-size:13px;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tab-btn.active{color:#1a2744;border-bottom-color:#1a2744}
+.empty{text-align:center;padding:48px 20px;color:#9ca3af}
+.login-outer{min-height:100vh;background:linear-gradient(135deg,#0d1a33,#1a2744);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:12px;padding:36px 32px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-logo{font-size:22px;font-weight:700;color:#1a2744;margin-bottom:4px}
+.login-sub{font-size:12px;color:#9ca3af;margin-bottom:26px}
+.ltabs{display:flex;gap:8px;margin-bottom:22px}
+.ltab{flex:1;padding:9px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:13px;text-align:center;font-weight:500;color:#6b7280}
+.ltab.active{background:#1a2744;color:#fff;border-color:#1a2744}
+.login-card label{display:block;font-size:12px;font-weight:500;color:#374151;margin-bottom:4px;margin-top:12px}
+.login-card input{width:100%;padding:9px 11px;border:1px solid #d1d5db;border-radius:6px;font-size:13px}
+.login-card input:focus{outline:none;border-color:#1a2744}
+.login-btn{width:100%;padding:10px;background:#1a2744;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:18px}
+.login-btn:hover{background:#243560}
+.login-hint{margin-top:12px;font-size:12px;color:#9ca3af;text-align:center}
+.login-err{color:#dc2626;font-size:12px;margin-top:10px;display:none;text-align:center;padding:8px;background:#fee2e2;border-radius:6px}
+.offline-banner{background:#fee2e2;border-bottom:1px solid #fca5a5;color:#991b1b;font-size:12px;padding:8px 16px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="screen active" id="screen-login">
+<div class="login-outer"><div class="login-card">
+  <div class="login-logo">&#9632; TaskForce Pro</div>
+  <div class="login-sub">SAP-style Project Management System</div>
+  <div class="ltabs">
+    <div class="ltab active" id="lt-l" onclick="switchLTab('l')">Login</div>
+    <div class="ltab" id="lt-r" onclick="switchLTab('r')">Register</div>
+  </div>
+  <div id="lf-login">
+    <label>Login ID</label><input id="l-id" type="text" placeholder="e.g. emp001"/>
+    <label>Password</label><input id="l-pass" type="password" placeholder="Password"/>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-hint">Default: emp001 / pass123</div>
+  </div>
+  <div id="lf-reg" style="display:none">
+    <label>Employee ID</label><input id="r-empid" type="text" placeholder="e.g. EMP005"/>
+    <label>Full Name</label><input id="r-name" type="text" placeholder="Full name"/>
+    <label>Login ID</label><input id="r-lid" type="text" placeholder="Login ID"/>
+    <label>Password</label><input id="r-pass" type="password" placeholder="Password"/>
+    <button class="login-btn" onclick="doRegister()">Create Account</button>
+  </div>
+  <div class="login-err" id="login-err"></div>
+</div></div>
+</div>
+
+<div class="screen" id="screen-app">
+  <div class="offline-banner" id="offline-banner">⚠ Cannot reach backend at <strong>http://localhost:8080</strong> — make sure Spring Boot is running.</div>
+  <div class="topbar">
+    <span class="brand">&#9632; TaskForce Pro</span>
+    <div class="nav-links" style="display:flex;gap:4px;margin-left:8px">
+      <button id="nav-dash" class="active" onclick="showTab('dash')">Dashboard</button>
+      <button id="nav-tasks" onclick="showTab('tasks')">Tasks</button>
+      <button id="nav-updates" onclick="showTab('updates')">Updates</button>
+      <button id="nav-employees" onclick="showTab('employees')">Employees</button>
+    </div>
+    <div class="user-info"><span id="topbar-user"></span><button class="logout-btn" onclick="logout()">Logout</button></div>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sec-lbl">Projects</div>
+      <div id="sidebar-projects"><div class="loader show"><span class="spinner"></span></div></div>
+      <div class="add-btn"><button class="btn btn-sm" style="width:100%" onclick="openModal('modal-new-proj')">+ New Project</button></div>
+      <hr>
+      <div class="sec-lbl">Quick Actions</div>
+      <div class="qa" onclick="openModal('modal-add-task')">+ Add Task</div>
+      <div class="qa" onclick="openModal('modal-add-member')">+ Add Member</div>
+      <div class="qa" onclick="openModal('modal-post-update')">&#128221; Post Update</div>
+    </div>
+    <div class="main-content">
+      <div id="tab-dash">
+        <div class="page-header">
+          <div><div class="page-title" id="proj-title">Select a project</div><div class="page-meta" id="proj-meta"></div></div>
+          <div class="btn-row"><button class="btn btn-sm" onclick="openModal('modal-add-task')">+ Add Task</button><button class="btn btn-sm btn-primary" onclick="openModal('modal-new-proj')">+ New Project</button></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Total Tasks</div><div class="stat-val c-blue" id="s-total">–</div></div>
+          <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-val c-green" id="s-done">–</div></div>
+          <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-val c-blue" id="s-prog">–</div></div>
+          <div class="stat-card"><div class="stat-label">Postponed</div><div class="stat-val c-red" id="s-post">–</div></div>
+        </div>
+        <div class="card"><div class="card-title">Project Description</div><div id="proj-desc" style="font-size:13px;color:#6b7280;line-height:1.6">Select a project from the sidebar.</div></div>
+        <div class="card"><div class="card-title">Team Members</div><div id="team-list"><div class="empty">No members yet.</div></div></div>
+      </div>
+      <div id="tab-tasks" style="display:none">
+        <div class="page-header">
+          <div class="page-title">Tasks — <span id="tasks-proj-name" style="font-weight:400;color:#6b7280;font-size:14px"></span></div>
+          <div class="btn-row">
+            <select id="filter-status" onchange="loadTasks()" style="width:auto;padding:7px 10px;font-size:12px"><option value="">All Status</option><option>Pending</option><option>In Progress</option><option>Done</option><option>Postponed</option></select>
+            <button class="btn btn-sm btn-primary" onclick="openModal('modal-add-task')">+ Add Task</button>
+          </div>
+        </div>
+        <div id="tasks-loader" class="loader"><span class="spinner"></span>Loading tasks...</div>
+        <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Task</th><th>Assigned To</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead><tbody id="task-tbody"></tbody></table></div>
+      </div>
+      <div id="tab-updates" style="display:none">
+        <div class="page-header"><div class="page-title">Updates</div><button class="btn btn-sm btn-primary" onclick="openModal('modal-post-update')">+ Post Update</button></div>
+        <div class="tabs"><button class="tab-btn active" id="ut-0" onclick="switchUpdTab(0)">All Updates</button><button class="tab-btn" id="ut-1" onclick="switchUpdTab(1)">My Updates</button></div>
+        <div id="upd-loader" class="loader"><span class="spinner"></span>Loading...</div>
+        <div id="updates-list"></div>
+      </div>
+      <div id="tab-employees" style="display:none">
+        <div class="page-header"><div class="page-title">Employee Directory</div><button class="btn btn-sm btn-primary" onclick="openModal('modal-add-member')">+ Add Member</button></div>
+        <div id="emp-loader" class="loader"><span class="spinner"></span>Loading...</div>
+        <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Emp ID</th><th>Name</th><th>Login ID</th><th>Tasks</th><th>Progress</th></tr></thead><tbody id="emp-tbody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-new-proj"><div class="modal">
+  <div class="modal-title">Create New Project</div>
+  <div class="form-row"><div class="form-group"><label>Project ID *</label><input id="np-id" type="text" placeholder="e.g. PROJ-004"/></div><div class="form-group"><label>Project Name *</label><input id="np-name" type="text" placeholder="Project name"/></div></div>
+  <div class="form-group"><label>Description</label><textarea id="np-desc" placeholder="Project scope..."></textarea></div>
+  <div class="form-row"><div class="form-group"><label>Start Date *</label><input id="np-start" type="date"/></div><div class="form-group"><label>End Date *</label><input id="np-end" type="date"/></div></div>
+  <div id="np-err" class="form-err"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('modal-new-proj')">Cancel</button><button class="btn btn-primary" onclick="createProject()">Create</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-add-task"><div class="modal">
+  <div class="modal-title">Add New Task</div>
+  <div class="form-row"><div class="form-group"><label>Task Name *</label><input id="at-name" type="text" placeholder="Task name"/></div><div class="form-group"><label>Assign To *</label><select id="at-assign"></select></div></div>
+  <div class="form-group"><label>Description</label><textarea id="at-desc" placeholder="Task details..."></textarea></div>
+  <div class="form-row"><div class="form-group"><label>Start Date</label><input id="at-start" type="date"/></div><div class="form-group"><label>End Date</label><input id="at-end" type="date"/></div></div>
+  <div style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><label style="font-size:12px;font-weight:500;color:#374151">SUBTASKS</label><button class="btn btn-sm" onclick="addSubRow()">+ Add</button></div><div id="subtask-rows"></div></div>
+  <div id="at-err" class="form-err"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('modal-add-task')">Cancel</button><button class="btn btn-primary" onclick="submitTask()">Create Task</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-task-view"><div class="modal">
+  <div class="modal-title" id="tv-title">Task Detail</div><div id="tv-body"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('modal-task-view')">Close</button><button class="btn btn-primary" onclick="doReassign()">Save Reassign</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-post-update"><div class="modal">
+  <div class="modal-title">Post Task Update</div>
+  <div class="form-group"><label>Task *</label><select id="pu-task"></select></div>
+  <div class="form-group"><label>Update Description *</label><textarea id="pu-desc" placeholder="What progress was made?"></textarea></div>
+  <div id="pu-err" class="form-err"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('modal-post-update')">Cancel</button><button class="btn btn-primary" onclick="submitUpdate()">Post Update</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-add-member"><div class="modal">
+  <div class="modal-title">Add Member to Project</div>
+  <div class="form-row"><div class="form-group"><label>Employee ID *</label><input id="am-id" type="text" placeholder="e.g. EMP003"/></div><div class="form-group"><label>Employee Name</label><input id="am-name" type="text" placeholder="(for new employee)"/></div></div>
+  <div id="am-err" class="form-err"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('modal-add-member')">Cancel</button><button class="btn btn-primary" onclick="addMember()">Add Member</button></div>
+</div></div>
+
+<script>
+const BASE='http://localhost:8080/api',COLORS=['#4285f4','#34a853','#ea4335','#fbbc04','#9c27b0','#00bcd4'];
+let token=null,currentUser=null,projects=[],currentProj=null,allTasks=[],updTab=0,subCount=0,selectedTaskId=null;
+const D=id=>document.getElementById(id);
+
+async function api(path,opts={}){
+  const h={'Content-Type':'application/json'};
+  if(token)h['Authorization']='Bearer '+token;
+  const r=await fetch(BASE+path,{...opts,headers:h});
+  if(!r.ok){const e=await r.json().catch(()=>({error:'Request failed'}));throw new Error(e.error||'Request failed');}
+  return r.json();
+}
+
+function switchLTab(t){
+  D('lf-login').style.display=t==='l'?'block':'none';D('lf-reg').style.display=t==='r'?'block':'none';
+  D('lt-l').classList.toggle('active',t==='l');D('lt-r').classList.toggle('active',t==='r');
+  D('login-err').style.display='none';
+}
+async function doLogin(){
+  const l=D('l-id').value.trim(),p=D('l-pass').value.trim();
+  if(!l||!p){showLoginErr('Please fill all fields');return;}
+  // First check if backend is reachable
+  const alive=await backendAlive();
+  if(!alive){showLoginErr('Cannot reach backend at http://localhost:8080 — make sure Spring Boot is running.');return;}
+  try{const d=await api('/auth/login',{method:'POST',body:JSON.stringify({loginId:l,password:p})});
+    token=d.token;currentUser={empId:d.empId,empName:d.empName,loginId:d.loginId};
+    D('offline-banner').style.display='none';
+    D('topbar-user').textContent=currentUser.empName;showScreen('screen-app');loadProjects();
+  }catch(e){showLoginErr(e.message);}
+}
+async function doRegister(){
+  const ei=D('r-empid').value.trim(),en=D('r-name').value.trim(),l=D('r-lid').value.trim(),p=D('r-pass').value.trim();
+  if(!ei||!en||!l||!p){showLoginErr('All fields required');return;}
+  const alive=await backendAlive();
+  if(!alive){showLoginErr('Cannot reach backend at http://localhost:8080 — make sure Spring Boot is running.');return;}
+  try{const d=await api('/auth/register',{method:'POST',body:JSON.stringify({empId:ei,empName:en,loginId:l,password:p})});
+    token=d.token;currentUser={empId:d.empId,empName:d.empName,loginId:d.loginId};
+    D('offline-banner').style.display='none';
+    D('topbar-user').textContent=currentUser.empName;showScreen('screen-app');loadProjects();
+  }catch(e){showLoginErr(e.message);}
+}
+function logout(){token=null;currentUser=null;projects=[];currentProj=null;showScreen('screen-login');}
+
+// Check if Spring Boot is actually running before doing anything
+async function backendAlive(){
+  try{
+    const r=await fetch('http://localhost:8080/api/auth/login',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({loginId:'__check__',password:'__check__'}),
+      signal:AbortSignal.timeout(3000)
+    });
+    // Any HTTP response (even 401) means backend is alive
+    return true;
+  }catch(e){return false;}
+}
+
+async function loadProjects(){
+  try{projects=await api('/projects');
+    D('offline-banner').style.display='none';
+    renderSidebar();
+    projects.length>0?selectProject(0):(D('proj-title').textContent='No projects yet',D('sidebar-projects').innerHTML='<div style="padding:10px 14px;font-size:12px;color:#9ca3af">No projects yet.</div>');
+  }catch(e){D('offline-banner').style.display='block';toast('Cannot reach backend. Is Spring Boot running?','error');}
+}
+function renderSidebar(){
+  D('sidebar-projects').innerHTML=projects.map((p,i)=>`<div class="proj-item ${currentProj?.projectId===p.projectId?'active':''}" onclick="selectProject(${i})"><span class="proj-dot" style="background:${COLORS[i%COLORS.length]}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${p.projectName}</span></div>`).join('');
+}
+function selectProject(i){currentProj=projects[i];renderSidebar();renderDashboard();showTab('dash');}
+function renderDashboard(){
+  if(!currentProj)return;
+  D('proj-title').textContent=currentProj.projectName;
+  D('proj-meta').textContent=currentProj.projectId+'  •  '+fmt(currentProj.startDate)+' → '+fmt(currentProj.endDate)+'  •  Created by: '+currentProj.createdBy;
+  D('proj-desc').textContent=currentProj.projectDescription||'No description.';
+  D('tasks-proj-name').textContent=currentProj.projectName;
+  D('s-total').textContent=currentProj.totalTasks??'–';D('s-done').textContent=currentProj.doneTasks??'–';
+  D('s-prog').textContent=currentProj.inProgressTasks??'–';D('s-post').textContent=currentProj.postponedTasks??'–';
+  const m=currentProj.members||[];
+  D('team-list').innerHTML=m.length?m.map((x,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6"><span class="avatar av-${i%5}">${ini(x.empName)}</span><div><div style="font-size:13px;font-weight:500">${x.empName}</div><div style="font-size:11px;color:#9ca3af">${x.empId}</div></div></div>`).join(''):'<div class="empty">No members yet.</div>';
+}
+async function createProject(){
+  const id=D('np-id').value.trim(),n=D('np-name').value.trim(),s=D('np-start').value,e=D('np-end').value;
+  if(!id||!n||!s||!e){showErr('np-err','Fill all required fields');return;}
+  try{const p=await api('/projects',{method:'POST',body:JSON.stringify({projectId:id,projectName:n,projectDescription:D('np-desc').value,startDate:s,endDate:e})});
+    projects.push(p);clearF(['np-id','np-name','np-desc','np-start','np-end']);closeModal('modal-new-proj');renderSidebar();selectProject(projects.length-1);toast('Project created!');
+  }catch(e){showErr('np-err',e.message);}
+}
+async function loadTasks(){
+  if(!currentProj)return;show('tasks-loader');const st=D('filter-status').value;
+  try{allTasks=await api('/tasks?projectId='+currentProj.projectId+(st?'&status='+encodeURIComponent(st):''));renderTasks();}
+  catch(e){toast('Failed to load tasks','error');}finally{hide('tasks-loader');}
+}
+function renderTasks(){
+  const tb=D('task-tbody');
+  if(!allTasks.length){tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:32px">No tasks. <a href="#" onclick="openModal('modal-add-task');return false" style="color:#1a2744">Add one?</a></td></tr>`;return;}
+  tb.innerHTML=allTasks.map(t=>`<tr><td><div style="font-weight:500">${t.taskName}</div>${t.subtasks?.length?`<div style="font-size:11px;color:#9ca3af;margin-top:2px">${t.subtasks.length} subtask(s)</div>`:''}</td><td>${av(t.assignedTo?.empName)} ${t.assignedTo?.empName||'—'}</td><td style="color:#6b7280;white-space:nowrap">${fmt(t.startDate)}</td><td style="color:#6b7280;white-space:nowrap">${fmt(t.endDate)}</td><td>${badge(t.status)}</td><td><div style="display:flex;gap:4px;align-items:center"><button class="btn btn-sm" onclick="viewTask(${t.taskId})">View</button><select onchange="changeStatus(${t.taskId},this.value)" style="padding:4px 6px;font-size:11px;border-radius:4px;border:1px solid #d1d5db"><option value="">Change</option>${['Pending','In Progress','Done','Postponed'].map(s=>`<option>${s}</option>`).join('')}</select></div></td></tr>`).join('');
+}
+async function viewTask(id){
+  selectedTaskId=id;const t=allTasks.find(x=>x.taskId===id)||{};
+  D('tv-title').textContent=t.taskName;const emps=await api('/employees').catch(()=>[]);
+  D('tv-body').innerHTML=`<table style="width:100%;font-size:13px;margin-bottom:16px"><tr><td style="color:#6b7280;padding:6px 0;width:130px">Task ID</td><td>${t.taskId}</td></tr><tr><td style="color:#6b7280;padding:6px 0">Description</td><td>${t.description||'—'}</td></tr><tr><td style="color:#6b7280;padding:6px 0">Assigned To</td><td>${t.assignedTo?.empName||'—'}</td></tr><tr><td style="color:#6b7280;padding:6px 0">Created By</td><td>${t.createdBy||'—'}</td></tr><tr><td style="color:#6b7280;padding:6px 0">Duration</td><td>${fmt(t.startDate)} → ${fmt(t.endDate)}</td></tr><tr><td style="color:#6b7280;padding:6px 0">Status</td><td>${badge(t.status)}</td></tr></table>${t.subtasks?.length?`<div style="font-size:11px;font-weight:600;color:#6b7280;margin-bottom:8px">SUBTASKS</div><div>${t.subtasks.map(s=>`<span class="chip">${s.subtaskName}</span>`).join('')}</div>`:''}<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><label style="font-size:12px;font-weight:500;color:#374151;display:block;margin-bottom:6px">Reassign To</label><select id="reassign-sel" style="width:100%">${emps.map(e=>`<option value="${e.empId}" ${e.empId===t.assignedTo?.empId?'selected':''}>${e.empName} (${e.empId})</option>`).join('')}</select></div>`;
+  openModal('modal-task-view');
+}
+async function doReassign(){
+  const empId=D('reassign-sel')?.value;if(!empId||!selectedTaskId){closeModal('modal-task-view');return;}
+  try{await api('/tasks/'+selectedTaskId+'/reassign',{method:'PUT',body:JSON.stringify({empId})});toast('Task reassigned!');closeModal('modal-task-view');loadTasks();}
+  catch(e){toast('Failed: '+e.message,'error');}
+}
+async function changeStatus(id,val){
+  if(!val)return;
+  try{await api('/tasks/'+id+'/status',{method:'PUT',body:JSON.stringify({status:val})});toast('Status → '+val);loadTasks();reloadProj();}
+  catch(e){toast('Failed','error');}
+}
+function addSubRow(){
+  subCount++;const el=D('subtask-rows'),d=document.createElement('div');
+  d.id='sr-'+subCount;d.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px';
+  d.innerHTML=`<input type="text" placeholder="Subtask name" id="sn-${subCount}" style="flex:1"/><button class="btn btn-sm" onclick="D('sr-${subCount}').remove()" style="color:#dc2626;flex-shrink:0">✕</button>`;
+  el.appendChild(d);
+}
+async function submitTask(){
+  if(!currentProj){showErr('at-err','No project selected');return;}
+  const tn=D('at-name').value.trim(),empId=D('at-assign').value;
+  if(!tn){showErr('at-err','Task name required');return;}
+  const subs=[];for(let i=1;i<=subCount;i++){const el=D('sn-'+i);if(el?.value.trim())subs.push(el.value.trim());}
+  try{await api('/tasks',{method:'POST',body:JSON.stringify({projectId:currentProj.projectId,taskName:tn,description:D('at-desc').value,assignedToEmpId:empId,startDate:D('at-start').value||null,endDate:D('at-end').value||null,subtasks:subs})});
+    subCount=0;D('subtask-rows').innerHTML='';clearF(['at-name','at-desc','at-start','at-end']);closeModal('modal-add-task');toast('Task created!');loadTasks();reloadProj();
+  }catch(e){showErr('at-err',e.message);}
+}
+async function loadUpdates(){
+  if(!currentProj)return;show('upd-loader');
+  try{let u=await api('/updates?projectId='+currentProj.projectId);
+    if(updTab===1)u=u.filter(x=>x.updatedBy?.empId===currentUser.empId);
+    D('updates-list').innerHTML=u.length?u.map(x=>`<div class="update-card"><div class="u-task">${x.taskName}</div><div style="font-size:13px">${x.updateDescription}</div><div class="u-meta">${av(x.updatedBy?.empName)} ${x.updatedBy?.empName||'—'} &nbsp;•&nbsp; ${fmtDt(x.updatedAt)}</div></div>`).join(''):'<div class="empty">No updates yet.</div>';
+  }catch(e){toast('Failed to load updates','error');}finally{hide('upd-loader');}
+}
+function switchUpdTab(n){updTab=n;document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));loadUpdates();}
+async function submitUpdate(){
+  const taskId=parseInt(D('pu-task').value),desc=D('pu-desc').value.trim();
+  if(!desc){showErr('pu-err','Description required');return;}
+  try{await api('/updates',{method:'POST',body:JSON.stringify({taskId,updateDescription:desc})});D('pu-desc').value='';closeModal('modal-post-update');toast('Update posted!');loadUpdates();}
+  catch(e){showErr('pu-err',e.message);}
+}
+async function loadEmployees(){
+  if(!currentProj)return;show('emp-loader');
+  try{const m=currentProj.members||[],tasks=await api('/tasks?projectId='+currentProj.projectId);
+    D('emp-tbody').innerHTML=m.map((x,i)=>{const mt=tasks.filter(t=>t.assignedTo?.empId===x.empId),done=mt.filter(t=>t.status==='Done').length,pct=mt.length?Math.round(done/mt.length*100):0;
+      return`<tr><td style="font-family:monospace;color:#6b7280">${x.empId}</td><td><span class="avatar av-${i%5}">${ini(x.empName)}</span> <span style="margin-left:8px;font-weight:500">${x.empName}</span></td><td style="color:#6b7280">${x.loginId||'—'}</td><td>${mt.map(t=>`<span class="chip">${t.taskName}</span>`).join('')||'<span style="color:#9ca3af;font-size:12px">None</span>'}</td><td style="min-width:130px"><div style="display:flex;align-items:center;gap:8px"><div class="progress-wrap" style="flex:1"><div class="progress-fill" style="width:${pct}%"></div></div><span style="font-size:11px;color:#6b7280">${done}/${mt.length}</span></div></td></tr>`;
+    }).join('')||`<tr><td colspan="5" style="text-align:center;padding:24px;color:#9ca3af">No members.</td></tr>`;
+  }catch(e){toast('Failed to load employees','error');}finally{hide('emp-loader');}
+}
+async function addMember(){
+  if(!currentProj)return;const empId=D('am-id').value.trim();
+  if(!empId){showErr('am-err','Employee ID required');return;}
+  try{await api('/projects/'+currentProj.projectId+'/members',{method:'POST',body:JSON.stringify({empId})});
+    const u=await api('/projects/'+currentProj.projectId),idx=projects.findIndex(p=>p.projectId===currentProj.projectId);
+    if(idx>=0){projects[idx]=u;currentProj=u;}clearF(['am-id','am-name']);closeModal('modal-add-member');toast('Member added!');renderDashboard();loadEmployees();
+  }catch(e){showErr('am-err',e.message);}
+}
+async function reloadProj(){
+  if(!currentProj)return;
+  try{const u=await api('/projects/'+currentProj.projectId),i=projects.findIndex(p=>p.projectId===currentProj.projectId);if(i>=0){projects[i]=u;currentProj=u;}renderDashboard();}catch{}
+}
+function showTab(t){
+  ['dash','tasks','updates','employees'].forEach(x=>{D('tab-'+x).style.display=x===t?'block':'none';D('nav-'+x).classList.toggle('active',x===t);});
+  if(t==='tasks')loadTasks();if(t==='updates')loadUpdates();if(t==='employees')loadEmployees();
+}
+function openModal(id){
+  D(id).classList.add('open');document.querySelectorAll('.form-err').forEach(e=>e.style.display='none');
+  if(id==='modal-add-task'){const m=currentProj?.members||[];D('at-assign').innerHTML=m.map(x=>`<option value="${x.empId}">${x.empName}</option>`).join('');}
+  if(id==='modal-post-update')D('pu-task').innerHTML=allTasks.map(t=>`<option value="${t.taskId}">${t.taskName}</option>`).join('');
+}
+function closeModal(id){D(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));D(id).classList.add('active');}
+function showErr(id,msg){const el=D(id);if(el){el.textContent=msg;el.style.display='block';}}
+function showLoginErr(msg){const el=D('login-err');el.textContent=msg;el.style.display='block';}
+function clearF(ids){ids.forEach(id=>{const el=D(id);if(el)el.value='';});}
+function show(id){D(id)?.classList.add('show');}function hide(id){D(id)?.classList.remove('show');}
+function ini(n){if(!n)return'?';return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();}
+function av(n){if(!n)return'';const i=n.charCodeAt(0)%5;return`<span class="avatar av-${i}" style="width:22px;height:22px;font-size:9px">${ini(n)}</span>`;}
+function badge(s){const m={'Done':'b-green','In Progress':'b-blue','Pending':'b-amber','Postponed':'b-red'};return`<span class="badge ${m[s]||'b-gray'}">${s||'–'}</span>`;}
+function fmt(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch{return d;}}
+function fmtDt(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch{return d;}}
+function toast(msg,type='success'){const el=D('toast');el.textContent=msg;el.className='toast '+type;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);}
+</script>
+</body>
+</html>
